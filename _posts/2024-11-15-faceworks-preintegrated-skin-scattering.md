@@ -182,5 +182,3 @@ LUT烘焙的工作完成后，我们就可以进入到Shading计算的部分。�
   <img src="/assets/images/faceworks-preintegrated-skin-scattering/figure-09.png" alt="传统预积分渲染的面部与颈部阴影边缘" loading="lazy" width="869" height="819">
   <figcaption>传统预积分</figcaption>
 </figure>
-
-[知乎原文](https://zhuanlan.zhihu.com/p/7147012524)
