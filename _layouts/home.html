@@ -1,38 +1,64 @@
 ---
 layout: default
 ---
-<!-- Hux Blog page grid adapted for DZPMX's existing homepage content and social icons. -->
-{% include intro-header.html type='page' %}
-<div class="container">
-  <div class="row">
-    <section class="col-lg-8 col-lg-offset-1 col-md-8 col-md-offset-1 col-sm-12 col-xs-12 postlist-container" id="articles" aria-label="Articles">
-      {% assign pinned_posts = site.posts | where: "pinned", true %}
-      {% assign other_posts = site.posts | where_exp: "post", "post.pinned != true" %}
-      {% assign homepage_posts = pinned_posts | concat: other_posts %}
-      {% for post in homepage_posts %}
-      <div class="post-preview">
-        <a href="{{ post.url | relative_url }}">
-          <h2 class="post-title">{% if post.pinned == true %}<span class="post-pin">置顶</span>{% endif %}{{ post.title | escape }}</h2>
-          <div class="post-content-preview">{{ post.excerpt | strip_html | normalize_whitespace | truncate: 200 | escape }}</div>
-        </a>
-        <p class="post-meta">Posted by {{ post.author | default: site.author | escape }} on <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%B %-d, %Y' }}</time></p>
+<header class="intro-header cover">
+  {% include sculpture.html %}
+  <div class="wrap cover-inner">
+    <div class="identity">
+      <p class="eyebrow">Technical Artist</p>
+      <h1>{{ site.author | escape }}</h1>
+      <div class="specialty">{{ content }}</div>
+      <div class="cover-links">
+        <a href="#projects" class="explore"><span class="down-arrow" aria-hidden="true"></span>浏览项目</a>
+        <nav class="social-links" aria-label="个人主页与订阅">{% include social-links.html %}</nav>
       </div>
-      <hr>
-      {% endfor %}
-    </section>
-    <aside class="col-lg-3 col-md-3 col-sm-12 col-xs-12 sidebar-container" aria-label="Sidebar">
-      {% include featured-tags.html %}
-      <section class="visible-md visible-lg">
-        <hr>
-        <h5>ABOUT ME</h5>
-        <div class="short-about">
-          <a href="https://github.com/{{ site.github_username | escape }}" aria-label="Visit DZPMX on GitHub">
-            <img src="https://github.com/{{ site.github_username | escape }}.png?size=320" alt="DZPMX" width="180" height="180" loading="lazy">
-          </a>
-          <p>{{ site.author | escape }}</p>
-          <nav class="social-links" aria-label="Social links">{% include social-links.html %}</nav>
-        </div>
-      </section>
-    </aside>
+    </div>
   </div>
+</header>
+
+<div class="wrap">
+  <section id="projects" class="projects" aria-labelledby="project-title">
+    <div class="section-heading">
+      <h2 id="project-title">项目经历</h2>
+      <span lang="en">Experience</span>
+      <a href="{{ '/portfolio/' | relative_url }}" class="more-link">职业时间线</a>
+    </div>
+    {% include experience.html %}
+  </section>
+
+  <section id="works" class="works" aria-labelledby="works-title">
+    <div class="section-heading">
+      <h2 id="works-title">作品</h2>
+      <span lang="en">Works</span>
+    </div>
+  </section>
+
+  <section class="notes" id="articles" aria-labelledby="notes-title">
+    <div class="section-heading">
+      <h2 id="notes-title">{{ page.list_title | escape }}</h2>
+      <span lang="en">Notes</span>
+      <a href="{{ '/archive/' | relative_url }}" class="more-link">全部文章</a>
+    </div>
+    {% assign pinned_posts = site.posts | where: "pinned", true %}
+    {% assign other_posts = site.posts | where_exp: "post", "post.pinned != true" %}
+    {% assign homepage_posts = pinned_posts | concat: other_posts %}
+    {% for post in homepage_posts %}
+    <article class="note">
+      <a href="{{ post.url | relative_url }}">
+        <div class="note-meta">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time>
+          {% if post.author and post.author != site.author %}<span>{{ post.author | escape }}</span>{% endif %}
+          {% if post.pinned == true %}<span class="post-pin">置顶</span>{% endif %}
+          {% include note-topics.html tags=post.tags %}
+        </div>
+        <div class="note-text">
+          <h3>{% include note-title.html title=post.title %}</h3>
+          <div class="post-content-preview">{{ post.excerpt | strip_html | normalize_whitespace | truncate: 200 | escape }}</div>
+        </div>
+        <span class="note-arrow" aria-hidden="true"></span>
+      </a>
+    </article>
+    {% endfor %}
+    <div class="note-tags">{% include featured-tags.html %}</div>
+  </section>
 </div>

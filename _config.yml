@@ -1,5 +1,5 @@
-title: "DZPMX Blog"
-description: "欢迎来到 DZPMX 的个人博客。"
+title: "DZPMX"
+description: "DZPMX 的技术美术项目经历与图形学笔记。"
 author: DZPMX
 url: "https://dzpmx.github.io"
 baseurl: ""
@@ -14,8 +14,18 @@ plugins:
 exclude:
   - README.md
   - scripts
+  - assets/images/blog-cover.jpg
+  - assets/images/portfolio/honor-of-kings-world-poster.png
+  - assets/images/portfolio/lord-of-mysteries-poster.png
+  - assets/images/cloud-sea/cloud-sea-promo-soft.png
+  - assets/images/uncharted-4-cloth-and-hair/siggraph-cover.jpg
 
-# Hux Blog article headers and featured tags
-header-img: "assets/images/blog-cover.jpg"
+# Hux Blog featured tags
 featured-tags: true
 featured-condition-size: 0
+
+# Display names only. The existing tag text also identifies each archive URL.
+tag_labels:
+  Technical Artist: 技术美术
+  Graphics Sutdy: 图形学
+  Math: 数学

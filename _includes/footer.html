@@ -1,20 +1,108 @@
-<!-- Hux Blog footer adapted for DZPMX's social icons and selected theme features. -->
-<footer>
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-10 col-lg-offset-0 col-md-10 col-md-offset-1">
-        <nav class="social-links footer-links" aria-label="Social links">{% include social-links.html %}</nav>
-        <p class="copyright text-muted">Copyright &copy; {{ site.title | escape }} {{ site.time | date: '%Y' }}<br>Powered by <a href="https://github.com/Huxpro/huxpro.github.io">Hux Blog</a></p>
-      </div>
-    </div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="copyright">&copy; {{ site.time | date: '%Y' }} {{ site.author | escape }} <span>Powered by <a href="https://github.com/Huxpro/huxpro.github.io">Hux Blog</a></span></p>
+    <nav class="social-links" aria-label="社交链接">{% include social-links.html %}</nav>
   </div>
 </footer>
 <script src="{{ '/js/jquery.min.js' | relative_url }}"></script>
 <script src="{{ '/js/hux-blog.js' | relative_url }}"></script>
+<div class="cursor-effects" aria-hidden="true">
+  <span class="cursor-trail"></span>
+  <span class="cursor-orbit" hidden></span>
+  <span class="cursor-pulse"></span>
+</div>
+<script>
+  // Content remains visible without JS. Each element animates only on first entry.
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const entrance = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      }
+    });
+    document.querySelectorAll('.section-heading, .experience-entry, .note, .note-tags, .site-footer')
+      .forEach(element => entrance.observe(element));
+  }
+
+  // Draw only while the short trail is catching up. The orbit runs in CSS.
+  (() => {
+    const motion = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference)');
+    const trail = document.querySelector('.cursor-trail');
+    const orbit = document.querySelector('.cursor-orbit');
+    const pulse = document.querySelector('.cursor-pulse');
+    let x, y, tailX, tailY, ripple;
+    let frame = 0, previous = 0;
+
+    function drawTrail(now) {
+      const dx = tailX - x, dy = tailY - y;
+      const distance = Math.hypot(dx, dy);
+      const length = Math.min(48, distance);
+      trail.style.opacity = Math.min(1, length / 12);
+      if (distance > .5) {
+        const elapsed = previous ? now - previous : 16;
+        const lag = length / distance * Math.exp(-elapsed / 42);
+        tailX = x + dx * lag;
+        tailY = y + dy * lag;
+        trail.style.transform = `translate3d(${x}px,${y}px,0) rotate(${Math.atan2(dy, dx)}rad) scaleX(${length / 48})`;
+        previous = now;
+        frame = requestAnimationFrame(drawTrail);
+      } else {
+        trail.style.opacity = 0;
+        tailX = x;
+        tailY = y;
+        frame = previous = 0;
+      }
+    }
+
+    function clearEffects() {
+      cancelAnimationFrame(frame);
+      frame = previous = 0;
+      tailX = tailY = undefined;
+      trail.style.opacity = 0;
+      orbit.hidden = true;
+      ripple?.cancel();
+    }
+
+    function follow(event) {
+      const link = event.target.closest('a[href], button');
+      if (!motion.matches || event.pointerType !== 'mouse' ||
+          (!link && event.target.closest('.post-container, .article-cover .post-heading'))) {
+        clearEffects();
+        return;
+      }
+      x = event.clientX;
+      y = event.clientY;
+      const point = `${x}px ${y}px`;
+      orbit.hidden = !link;
+      if (link) orbit.style.translate = point;
+      tailX ??= x;
+      tailY ??= y;
+      if (!frame) frame = requestAnimationFrame(drawTrail);
+      if (event.type === 'pointerdown' && event.button === 0) {
+        ripple?.cancel();
+        pulse.style.translate = point;
+        ripple = pulse.animate([
+          { transform: 'scale(.38)', opacity: .95 },
+          { transform: 'scale(1.95)', opacity: 0 }
+        ], { duration: 380, easing: 'cubic-bezier(.16,.62,.34,1)' });
+      }
+    }
+
+    document.addEventListener('pointermove', follow);
+    document.addEventListener('pointerover', follow);
+    document.addEventListener('pointerdown', follow);
+    document.documentElement.addEventListener('pointerleave', clearEffects);
+    window.addEventListener('blur', clearEffects);
+    window.addEventListener('pagehide', clearEffects);
+    motion.addEventListener('change', clearEffects);
+  })();
+</script>
 {% if page.layout == 'post' and page.no-catalog != true %}
 <script src="{{ '/js/jquery.nav.js' | relative_url }}"></script>
 {% include catalog.html %}
 {% endif %}
 {% if page.title == 'Archive' %}
-<script src="{{ '/js/archive.js' | relative_url }}"></script>
+<script src="{{ '/js/archive.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% endif %}

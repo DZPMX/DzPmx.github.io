@@ -2,57 +2,10 @@
 title: Portfolio
 description: "Technical Artist"
 layout: default
-header-img: "assets/images/blog-cover.jpg"
 permalink: /portfolio/
 ---
 
-{% include intro-header.html type='page' short=true %}
-
-<div class="container">
-  <div class="row">
-    <section class="col-lg-10 col-lg-offset-0 col-md-10 col-md-offset-1 portfolio-experience" aria-labelledby="experience-title">
-      <h2 id="experience-title">职业经历</h2>
-
-      <div class="experience-list">
-        <article class="experience-entry">
-          <div class="experience-art">
-            <img src="{{ '/assets/images/portfolio/lord-of-mysteries-poster.png' | relative_url }}" alt="诡秘之主角色海报" width="1024" height="1536" fetchpriority="high">
-          </div>
-          <div class="experience-details">
-            <h3>诡秘之主</h3>
-            <p class="experience-company">快手 · 弹指宇宙</p>
-            <p class="experience-role">技术美术</p>
-            <p class="experience-period"><time datetime="2025-04">2025.04</time> – 至今</p>
-          </div>
-        </article>
-
-        <article class="experience-entry">
-          <div class="experience-art">
-            <img src="{{ '/assets/images/portfolio/honor-of-kings-world-poster.png' | relative_url }}" alt="王者荣耀世界角色海报" width="1024" height="1536" loading="lazy">
-          </div>
-          <div class="experience-details">
-            <h3>王者荣耀世界</h3>
-            <p class="experience-company">腾讯 · 天美 L1 工作室</p>
-            <p class="experience-role">技术美术实习</p>
-            <p class="experience-period"><time datetime="2024-06">2024.06</time> – <time datetime="2024-09">2024.09</time></p>
-          </div>
-        </article>
-
-        <article class="experience-entry">
-          <div class="experience-art">
-            <img src="{{ '/assets/images/portfolio/nba-showdown-poster.png' | relative_url }}" alt="美职篮巅峰对决球星海报" width="1024" height="1536" loading="lazy">
-          </div>
-          <div class="experience-details">
-            <h3>美职篮巅峰对决</h3>
-            <p class="experience-company">Gala Sports</p>
-            <p class="experience-role">技术美术实习</p>
-            <p class="experience-period"><time datetime="2024-03">2024.03</time> – <time datetime="2024-05">2024.05</time></p>
-          </div>
-        </article>
-
-      </div>
-
-      <p class="portfolio-credits">游戏官网：<a href="https://lom.sparknexa.com/home">诡秘之主</a>、<a href="https://world.qq.com/web202603/index.html">王者荣耀世界</a>、<a href="https://nba.galasports.com/">美职篮巅峰对决</a>。</p>
-    </section>
-  </div>
-</div>
+{% include intro-header.html type='page' %}
+<section class="wrap timeline" aria-labelledby="experience-title">
+  {% include experience.html %}
+</section>

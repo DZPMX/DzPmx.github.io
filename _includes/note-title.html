@@ -1,0 +1,7 @@
+{%- assign prefix = include.title | split: '】' | first | append: '】' -%}
+{%- case prefix -%}
+  {%- when '【理论】', '【笔记】', '【闲谈】', '【数学】' -%}
+    {{- include.title | remove_first: prefix | strip | escape -}}
+  {%- else -%}
+    {{- include.title | escape -}}
+{%- endcase -%}

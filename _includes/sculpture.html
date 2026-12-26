@@ -1,0 +1,317 @@
+<div class="sculpture" aria-hidden="true">
+  <canvas width="800" height="800"></canvas>
+</div>
+<script>
+(() => {
+  const canvas = document.querySelector('.sculpture canvas');
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
+  if (gl) {
+    // A closed trefoil swept with a slowly twisting, fluted cross section.
+    const rings = 384;
+    const orbitSegments = 256;
+    const sides = 152;
+    // Leave room around the original 4.02-unit framing for the orbits.
+    const extent = 4.02 * 1.28;
+    const projection = `
+      const float TAU = 6.2831853;
+      mat2 turn(float angle) {
+        float c = cos(angle), s = sin(angle);
+        return mat2(c, s, -s, c);
+      }
+      vec4 project(vec3 p) {
+        return vec4(p.xy / ${extent}, -p.z / 6., 1.);
+      }`;
+
+    const vertexSource = `#version 300 es
+      precision highp float;
+      uniform vec3 rotation;
+      out vec3 position;
+      out vec3 normal;
+      out vec2 angles;
+
+      ${projection}
+
+      vec3 orient(vec3 p) {
+        p.yz = turn(rotation.x) * p.yz;
+        p.xz = turn(rotation.y) * p.xz;
+        p.xy = turn(rotation.z) * p.xy;
+        return p;
+      }
+
+      vec3 surface(float t, float a) {
+        vec3 center = vec3(cos(t) + 1.9*cos(2.*t), sin(t) - 1.9*sin(2.*t), 1.32*sin(3.*t));
+        vec3 tangent = normalize(vec3(-sin(t) - 3.8*sin(2.*t), cos(t) - 3.8*cos(2.*t), 3.96*cos(3.*t)));
+        vec3 radial = normalize(vec3(-tangent.y, tangent.x, 0.));
+        vec3 binormal = cross(tangent, radial);
+        float radius = .79 + .075*cos(3.*a + 3.*t) + .045*sin(6.*t);
+        vec2 section = turn(.5*sin(3.*t)) * vec2(cos(a), .87*sin(a));
+        return center + radius * (radial*section.x + binormal*section.y);
+      }
+
+      void main() {
+        const int stride = ${sides + 1};
+        angles = 6.2831853 * vec2(gl_VertexID / stride, gl_VertexID % stride) / vec2(${rings}., ${sides}.);
+        float t = angles.x, a = angles.y;
+        vec3 along = surface(t+.001,a) - surface(t-.001,a);
+        vec3 around = surface(t,a+.001) - surface(t,a-.001);
+        normal = orient(normalize(cross(around, along)));
+        position = orient(surface(t, a));
+        gl_Position = project(position);
+      }`;
+
+    const fragmentSource = `#version 300 es
+      precision highp float;
+      uniform vec3 motion;
+      in vec3 position;
+      in vec3 normal;
+      in vec2 angles;
+      out vec4 color;
+
+      float softbox(float distanceToCenter, float halfWidth, float feather) {
+        return 1. - smoothstep(halfWidth, halfWidth + feather, abs(distanceToCenter));
+      }
+
+      // Strip lights in reflection space keep the edges legible as the object turns.
+      vec3 studio(vec3 ray, vec3 tint) {
+        float height = ray.y + .24*ray.x;
+        vec3 light = vec3(.001,.003,.011);
+        light += tint * (.018 + .72*pow(max(height,0.), 2.));
+        light += vec3(1.3,1.43,1.6) * softbox(height-.77, .042, .155);
+        light += vec3(.26,.58,1.) * softbox(height-.48, .014, .055);
+        light += tint * (1.12*softbox(height+.34, .055, .28));
+        light += vec3(.68,.73,1.) * softbox(height+.61,.008,.034);
+        light += vec3(.21,.48,.95) * softbox(ray.x+.89,.06,.22);
+        light += vec3(1.,.84,.74) * softbox(ray.x-.87,.025,.085) * smoothstep(-.35,.6,ray.z);
+        light += vec3(.72,.94,1.) * softbox(height-.91,.007,.032);
+        light += vec3(.54,.34,.74) * softbox(ray.z-.45,.009,.034);
+        return light;
+      }
+
+      void main() {
+        vec3 eye = normalize(vec3(-.06*position.xy, 1.));
+        vec3 n = normalize(normal);
+        float facing = clamp(dot(n,eye),0.,1.);
+        float rim = pow(1. - facing, 3.);
+        float weave = 70.*angles.y + 32.*angles.x;
+        float grooves = sin(weave) * (1. - smoothstep(1.,3.,fwidth(weave)));
+        vec3 ray = reflect(-eye,n);
+        ray.y += .003*grooves;
+        float hue = .5 + .5*sin(angles.x*3. + n.x*1.3 + position.x*.9);
+        vec3 tint = mix(vec3(.012,.155,.72),vec3(.28,.053,.75),hue);
+        tint = mix(tint,vec3(.11,.68,.98),smoothstep(.4,1.,-ray.x));
+        float depth = mix(.13,1.,smoothstep(-1.45,1.1,position.z));
+        // A moving strip reflection follows the same smoothed input as the camera.
+        vec3 reflected = studio(ray,tint);
+        float strip = ray.x + .36*ray.y - .72*motion.y + .14*sin(motion.z*.42);
+        float glint = softbox(strip+.36,.008,.08) * smoothstep(-.12,.65,ray.z+motion.x);
+        reflected += mix(vec3(.42,.86,1.),vec3(.96,.62,1.),hue) * glint;
+        float fiber = smoothstep(.62,.98,grooves);
+        vec3 linear = (reflected + rim*(tint + .18)) * depth;
+        linear += fiber * (.05 + pow(facing, 4.)*.25) * tint;
+        color = vec4(pow(linear / (1. + .34*linear),vec3(.56)),1.);
+      }`;
+
+    // Circular paths in two tilted planes echo the ellipses in the site mark.
+    // Ribbons, satellites and the knot share the same camera and depth buffer.
+    const orbitVertex = `#version 300 es
+      precision highp float;
+      uniform vec3 motion;
+      uniform bool particles;
+      uniform float pixelsPerUnit;
+      out vec3 tint;
+      out vec2 path;
+      out float strength;
+      out float bead;
+      ${projection}
+
+      vec3 orbit(float phase, bool second) {
+        vec3 p = vec3(cos(phase), sin(phase), 0.) * (second ? 4.48 : 4.86);
+        p.yz = turn((second ? -1.02 : 1.19) + motion.x * .56) * p.yz;
+        p.xy = turn((second ? -.80 : .43) + .065*sin(.23*motion.z)) * p.xy;
+        p.xz = turn(-motion.y * .46) * p.xz;
+        return p;
+      }
+
+      float hash(float value) {
+        return fract(sin(value * 91.37) * 43758.5453);
+      }
+
+      void main() {
+        float id = float(gl_VertexID);
+        bool second = (particles ? gl_VertexID : gl_InstanceID) % 2 == 1;
+        float lead = second ? 3.67 - motion.z * .26 : .31 + motion.z * .34;
+        tint = second ? vec3(.74,.59,1.) : vec3(.35,.81,1.);
+        path = vec2(0.);
+        bead = 0.;
+        vec3 p;
+        if (!particles) {
+          float angle = float(gl_VertexID / 2) * TAU / ${orbitSegments}.;
+          p = orbit(angle, second);
+          vec2 tangent = normalize(orbit(angle + TAU*.25, second).xy);
+          float offset = (mod(id,2.) - .5) * .28;
+          p.xy += vec2(-tangent.y, tangent.x) * offset;
+          path = vec2(offset, (lead - angle) * (second ? -1. : 1.));
+          strength = mix(.27,.70,smoothstep(-3.,3.,p.z));
+        } else if (gl_VertexID < 6) {
+          float phase = lead + floor(id * .5) * 2.38;
+          p = orbit(phase, second);
+          bead = id < 2. ? 1. : .0;
+          gl_PointSize = pixelsPerUnit * (id < 2. ? (second ? .56 : .72) : .22);
+          strength = id < 2. ? 1. : .82;
+        } else {
+          // Sparse, independently drifting light specks behind the sculpture.
+          float seed = hash(id);
+          float angle = TAU * hash(id+140.) + (.012 + .018*seed) * motion.z;
+          vec2 radial = vec2(cos(angle),sin(angle));
+          p = vec3(radial * (2.3 + 2.55 * hash(id+280.)), -5.);
+          p.xy += vec2(-motion.y, motion.x) * (1.1*seed);
+          gl_PointSize = max(2., (.046 + .19*pow(seed,5.)) * pixelsPerUnit);
+          strength = (.28 + seed*.62) * (.72 + .28*sin(id + motion.z*(.4 + seed)));
+          strength *= 1. - smoothstep(3.42,4.28,abs(p.y));
+        }
+        gl_Position = project(p);
+      }`;
+
+    const orbitFragment = `#version 300 es
+      precision highp float;
+      uniform bool particles;
+      in vec3 tint;
+      in vec2 path;
+      in float strength;
+      in float bead;
+      out vec4 color;
+
+      void main() {
+        vec3 light = tint;
+        float alpha;
+        if (particles) {
+          vec2 uv = gl_PointCoord * 2. - 1.;
+          float radius = length(uv);
+          float glow = exp(-5.5 * radius * radius);
+          if (bead > .5) {
+            vec2 q = uv * 3.1;
+            vec3 n = vec3(q, sqrt(max(0.,1.-dot(q,q))));
+            float shine = pow(max(0.,dot(n,vec3(-.36,-.54,.76))),12.);
+            float rim = pow(1.-n.z, 2.);
+            float disc = 1.-smoothstep(.91,1.,length(q));
+            vec3 pearl = tint * (.24 + .54*smoothstep(-.1,.8,q.y) + rim) + 1.6*shine;
+            light = mix(tint,pearl,disc);
+            alpha = mix(.58*glow, 1., disc);
+          } else {
+            light = mix(tint,vec3(1.),glow);
+            alpha = glow + .45*exp(-24.*radius*radius);
+          }
+          alpha *= strength;
+        } else {
+          float d = abs(path.x);
+          float pixel = fwidth(path.x);
+          float trail = exp(-2.25*mod(path.y,6.2831853));
+          float core = 1. - smoothstep(.002,.002+pixel,d);
+          float echo = 1. - smoothstep(0.,pixel,abs(path.x-.063));
+          float halo = exp(-34.*d);
+          light = mix(tint,vec3(1.),.22 + .78*trail*core);
+          alpha = (.72*core + .15*echo + .14*halo) * strength + trail * (.8*core + .63*halo);
+        }
+        alpha = min(1.,alpha);
+        color = vec4(light * alpha, alpha);
+      }`;
+
+    function createProgram(vertex, fragment) {
+      const program = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+        gl.deleteShader(shader);
+      }
+      gl.linkProgram(program);
+      return program;
+    }
+
+    const knot = createProgram(vertexSource, fragmentSource);
+    const orbits = createProgram(orbitVertex, orbitFragment);
+    const rotation = gl.getUniformLocation(knot, 'rotation');
+    const knotMotion = gl.getUniformLocation(knot, 'motion');
+    const orbitMotion = gl.getUniformLocation(orbits, 'motion');
+    const particles = gl.getUniformLocation(orbits, 'particles');
+    const pixelsPerUnit = gl.getUniformLocation(orbits, 'pixelsPerUnit');
+    gl.enable(gl.DEPTH_TEST);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    const indices = new Uint16Array(rings * sides * 6);
+    for (let ring = 0; ring < rings; ring++) {
+      for (let side = 0; side < sides; side++) {
+        const a = ring * (sides + 1) + side;
+        const b = a + sides + 1;
+        indices.set([a,b,a+1, a+1,b,b+1], (ring*sides + side)*6);
+      }
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+
+    const cover = canvas.closest('.cover');
+    cover.classList.add('has-sculpture');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let pitch = 0, yaw = 0, targetPitch = 0, targetYaw = 0;
+    let visible = false, frame = 0, previous = 0, elapsed = 0;
+
+    function draw(now) {
+      frame = 0;
+      const delta = Math.min((now - previous) / 1000, .05);
+      previous = now;
+      const blend = 1 - Math.exp(-delta * 5);
+      if (!reduceMotion.matches) {
+        pitch += (targetPitch - pitch) * blend;
+        yaw += (targetYaw - yaw) * blend;
+        elapsed += delta;
+      }
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(knot);
+      gl.uniform3f(knotMotion, pitch, yaw, elapsed);
+      gl.uniform3f(rotation, -.24 + pitch + .095*Math.sin(elapsed*.47),
+                   -.37 + yaw + .125*Math.sin(elapsed*.31), .78 + .105*Math.sin(elapsed*.39));
+      gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+
+      // The opaque mesh occludes the translucent paths, which never write depth.
+      gl.useProgram(orbits);
+      gl.enable(gl.BLEND);
+      gl.depthMask(false);
+      gl.uniform3f(orbitMotion, pitch, yaw, elapsed);
+      gl.uniform1f(pixelsPerUnit, canvas.width / (2 * extent));
+      gl.uniform1i(particles, 0);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (orbitSegments + 1), 2);
+      gl.uniform1i(particles, 1);
+      gl.drawArrays(gl.POINTS, 0, 112);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      if (!reduceMotion.matches) schedule();
+    }
+
+    function schedule() {
+      if (visible && !frame && !document.hidden) frame = requestAnimationFrame(draw);
+    }
+
+    cover.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse') {
+        const bounds = cover.getBoundingClientRect();
+        targetYaw = ((event.clientX - bounds.left) / bounds.width - .5) * .54;
+        targetPitch = ((event.clientY - bounds.top) / bounds.height - .5) * .39;
+      }
+    });
+    cover.addEventListener('pointerleave', () => { targetPitch = targetYaw = 0; });
+    new ResizeObserver(() => {
+      const size = Math.min(1440, Math.round(canvas.clientWidth * Math.max(1.4, devicePixelRatio)));
+      canvas.width = canvas.height = size;
+      gl.viewport(0, 0, size, size);
+      schedule();
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }).observe(canvas);
+    reduceMotion.addEventListener('change', schedule);
+    document.addEventListener('visibilitychange', schedule);
+  }
+})();
+</script>

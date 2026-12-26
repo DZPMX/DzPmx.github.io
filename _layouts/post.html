@@ -11,10 +11,10 @@ layout: default
         <hr style="visibility: hidden;">
         <ul class="pager">
           {% if page.previous.url %}
-          <li class="previous"><a href="{{ page.previous.url | relative_url }}">Previous<br><span>{{ page.previous.title | escape }}</span></a></li>
+          <li class="previous"><a href="{{ page.previous.url | relative_url }}">上一篇<br><span>{{ page.previous.title | escape }}</span></a></li>
           {% endif %}
           {% if page.next.url %}
-          <li class="next"><a href="{{ page.next.url | relative_url }}">Next<br><span>{{ page.next.title | escape }}</span></a></li>
+          <li class="next"><a href="{{ page.next.url | relative_url }}">下一篇<br><span>{{ page.next.title | escape }}</span></a></li>
           {% endif %}
         </ul>
         <hr style="visibility: hidden;">
@@ -23,7 +23,7 @@ layout: default
       <aside class="col-lg-2 visible-lg-block sidebar-container catalog-container" aria-label="Article catalog">
         <div class="side-catalog">
           <hr class="hidden-sm hidden-xs">
-          <h5><a class="catalog-toggle" href="#">CATALOG</a></h5>
+          <h5><a class="catalog-toggle" href="#">文章目录</a></h5>
           <ul class="catalog-body"></ul>
         </div>
       </aside>

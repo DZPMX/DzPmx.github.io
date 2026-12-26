@@ -2,11 +2,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%239ebfff' stroke-width='3'%3E%3Crect width='36' height='36' rx='8' fill='%23090b10' stroke='none'/%3E%3Cellipse cx='18' cy='18' rx='16' ry='8' transform='rotate(-45 18 18)'/%3E%3Cellipse cx='18' cy='18' rx='16' ry='8' transform='rotate(45 18 18)'/%3E%3C/svg%3E">
   {% seo %}
   {% feed_meta %}
   <link rel="stylesheet" href="{{ '/css/bootstrap.min.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/css/hux-blog.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/css/dzpmx.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/css/dzpmx.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {% assign math_posts = site.posts | where: "math", true %}
   {% if page.math == true %}
     {% include mathjax.html %}

@@ -1,6 +1,7 @@
 ---
 layout: home
-list_title: 文章
+title: 技术美术作品集
+list_title: 技术笔记
 ---
 
-欢迎来到 DZPMX 的个人博客。
+技术美术 · 游戏渲染与图形学

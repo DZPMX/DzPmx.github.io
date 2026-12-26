@@ -1,0 +1,5 @@
+<span class="note-topics">
+  {%- for tag in include.tags -%}
+    <span>{{ site.tag_labels[tag] | default: tag | escape }}</span>
+  {%- endfor -%}
+</span>
