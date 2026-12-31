@@ -3,9 +3,17 @@ layout: default
 ---
 <!-- Hux Blog post layout adapted to Candycat's wider reading column and existing DZPMX content. -->
 {% include intro-header.html type='post' %}
-<article>
+<article class="post-article">
   <div class="container">
     <div class="row">
+      {% unless page.no-catalog %}
+      <aside class="col-lg-2 catalog-container" aria-label="文章目录" hidden>
+        <details class="side-catalog">
+          <summary class="catalog-toggle">文章目录</summary>
+          <ul class="catalog-body"></ul>
+        </details>
+      </aside>
+      {% endunless %}
       <div class="col-lg-10 col-lg-offset-0 col-md-10 col-md-offset-1 post-container">
         {{ content }}
         <hr style="visibility: hidden;">
@@ -19,15 +27,6 @@ layout: default
         </ul>
         <hr style="visibility: hidden;">
       </div>
-      {% unless page.no-catalog %}
-      <aside class="col-lg-2 visible-lg-block sidebar-container catalog-container" aria-label="Article catalog">
-        <div class="side-catalog">
-          <hr class="hidden-sm hidden-xs">
-          <h5><a class="catalog-toggle" href="#">文章目录</a></h5>
-          <ul class="catalog-body"></ul>
-        </div>
-      </aside>
-      {% endunless %}
       <div class="col-lg-10 col-lg-offset-0 col-md-10 col-md-offset-1 sidebar-container">
         {% include featured-tags.html bottom=true %}
       </div>

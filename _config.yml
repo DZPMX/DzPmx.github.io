@@ -17,6 +17,8 @@ exclude:
   - assets/images/blog-cover.jpg
   - assets/images/portfolio/honor-of-kings-world-poster.png
   - assets/images/portfolio/lord-of-mysteries-poster.png
+  - assets/images/portfolio/lord-of-mysteries-ensemble.png
+  - assets/images/portfolio/nba-showdown-poster.png
   - assets/images/cloud-sea/cloud-sea-promo-soft.png
   - assets/images/uncharted-4-cloth-and-hair/siggraph-cover.jpg
 

@@ -1,15 +1,17 @@
 {% if include.type == 'post' %}
 <header class="intro-header article-cover">
   <div class="container">
-    <div class="post-heading">
-      <div class="tags">
-        {% for tag in page.tags %}
-        <a class="tag" href="{{ '/archive/' | relative_url }}?tag={{ tag | url_encode }}">{{ site.tag_labels[tag] | default: tag | escape }}</a>
-        {% endfor %}
+    <div class="row">
+      <div class="col-lg-10 col-lg-offset-0 col-md-10 col-md-offset-1 post-heading">
+        <div class="tags">
+          {% for tag in page.tags %}
+          <a class="tag" href="{{ '/archive/' | relative_url }}?tag={{ tag | url_encode }}">{{ site.tag_labels[tag] | default: tag | escape }}</a>
+          {% endfor %}
+        </div>
+        <h1>{{ page.title | escape }}</h1>
+        {% if page.subtitle %}<h2 class="subheading">{{ page.subtitle | escape }}</h2>{% endif %}
+        <span class="meta">{{ page.author | default: site.author | escape }} · <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time></span>
       </div>
-      <h1>{{ page.title | escape }}</h1>
-      {% if page.subtitle %}<h2 class="subheading">{{ page.subtitle | escape }}</h2>{% endif %}
-      <span class="meta">{{ page.author | default: site.author | escape }} · <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time></span>
     </div>
   </div>
 </header>

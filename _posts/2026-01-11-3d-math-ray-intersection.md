@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "【数学】3D数学基础：射线求交"
+title: "3D 数学基础：射线求交"
 date: 2026-01-11 16:52:31 +0800
 author: "DZPMX"
 published: true
@@ -81,7 +81,7 @@ $$
 此时已知射线与平面的交点 $P$，如下图所示：
 
 <figure>
-  <img src="/assets/images/ray-intersection/figure-01.png" alt="" loading="lazy" width="360" style="width: 360px; max-width: 100%; height: auto; display: block; margin-left: auto; margin-right: auto;">
+  <img src="/assets/images/ray-intersection/figure-01.png" alt="" loading="lazy" width="1024" height="1024" style="width: 360px; max-width: 100%; height: auto; display: block; margin-left: auto; margin-right: auto;">
     <figcaption>三角形示例</figcaption>
 </figure>
 

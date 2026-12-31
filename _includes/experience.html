@@ -1,7 +1,9 @@
 <div class="experience-list">
   <article class="experience-entry">
     <a class="experience-link" href="https://lom.sparknexa.com/home">
-      <div class="experience-art" aria-hidden="true"></div>
+      <div class="experience-art" aria-hidden="true">
+        <img src="{{ '/assets/images/portfolio/lord-of-mysteries-ensemble.webp' | relative_url }}" width="1672" height="941" alt="" decoding="async">
+      </div>
       <div class="experience-details">
         <h3>诡秘之主</h3>
         <p class="experience-company">快手 · 弹指宇宙</p>
@@ -14,7 +16,9 @@
 
   <article class="experience-entry">
     <a class="experience-link" href="https://world.qq.com/web202603/index.html">
-      <div class="experience-art" aria-hidden="true"></div>
+      <div class="experience-art" aria-hidden="true">
+        <img src="{{ '/assets/images/portfolio/honor-of-kings-world-ensemble.avif' | relative_url }}" width="2268" height="690" alt="" decoding="async">
+      </div>
       <div class="experience-details">
         <h3>王者荣耀世界</h3>
         <p class="experience-company">腾讯 · 天美 L1 工作室</p>
@@ -27,7 +31,9 @@
 
   <article class="experience-entry">
     <a class="experience-link" href="https://nba.galasports.com/">
-      <div class="experience-art" aria-hidden="true"></div>
+      <div class="experience-art" aria-hidden="true">
+        <img src="{{ '/assets/images/portfolio/nba-showdown-wide.webp' | relative_url }}" width="1200" height="675" alt="" decoding="async">
+      </div>
       <div class="experience-details">
         <h3>美职篮巅峰对决</h3>
         <p class="experience-company">Gala Sports</p>
@@ -38,3 +44,13 @@
     </a>
   </article>
 </div>
+<script>
+  // Leave cached posters and the no-script layout visible.
+  for (const poster of document.querySelectorAll('.experience-art img')) {
+    if (!poster.complete) {
+      const reveal = () => poster.classList.remove('is-loading');
+      poster.decode().then(reveal, reveal);
+      poster.classList.add('is-loading');
+    }
+  }
+</script>

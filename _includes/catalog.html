@@ -1,23 +1,74 @@
-<!-- Hux Blog's catalog initialization, adapted to DZPMX's single-language post layout. -->
 <script>
-  var $catalog = $('.catalog-body');
-  $('.post-container').find('h1,h2,h3,h4,h5,h6').each(function () {
-    var $heading = $(this);
-    $('<li>').addClass(this.tagName.toLowerCase() + '_nav')
-      .append($('<a>').attr('href', '#' + this.id).text($heading.text()))
-      .appendTo($catalog);
-  });
-  $('.catalog-toggle').on('click', function (event) {
-    event.preventDefault();
-    $('.side-catalog').toggleClass('fold');
-  });
-  $catalog.onePageNav({
-    currentClass: 'active',
-    changeHash: false,
-    easing: 'swing',
-    filter: '',
-    scrollSpeed: 700,
-    scrollThreshold: 0.2,
-    padding: 80
-  });
+  (() => {
+    const post = document.querySelector('.post-container');
+    const catalog = document.querySelector('.catalog-container');
+    const panel = catalog.querySelector('.side-catalog');
+    const list = panel.querySelector('.catalog-body');
+    const desktop = matchMedia('(min-width: 1200px)');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Paragraph anchors allow navigation without adding headings to the article.
+    const targets = post.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id], [data-catalog][id]');
+    const entries = Array.from(targets, target => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      item.className = target.tagName.toLowerCase() + '_nav';
+      link.href = '#' + target.id;
+      link.textContent = target.dataset.catalog || target.textContent;
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (!desktop.matches) panel.open = false;
+        target.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      });
+      item.append(link);
+      list.append(item);
+      return { target, item, link };
+    });
+
+    let active;
+    let pending = false;
+    function syncCatalog() {
+      pending = false;
+      // Read live positions so images, typeset equations and resizing cannot stale the offsets.
+      const readingLine = parseFloat(getComputedStyle(post).getPropertyValue('--reading-offset')) + 1;
+      const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+      let current = entries[0];
+      for (const entry of entries) {
+        if (atEnd || entry.target.getBoundingClientRect().top <= readingLine) current = entry;
+      }
+      if (current !== active) {
+        active?.item.classList.remove('active');
+        active?.link.removeAttribute('aria-current');
+        active = current;
+        active.item.classList.add('active');
+        active.link.setAttribute('aria-current', 'location');
+      }
+
+      // Only move the list itself when the current item leaves its scrollable area.
+      if (panel.open && active) {
+        const top = active.item.offsetTop;
+        const bottom = top + active.item.offsetHeight;
+        if (top < list.scrollTop) list.scrollTop = top;
+        else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+      }
+    }
+
+    function queueSync() {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(syncCatalog);
+      }
+    }
+
+    catalog.hidden = !entries.length;
+    panel.open = desktop.matches;
+    desktop.addEventListener('change', () => { panel.open = desktop.matches; });
+    panel.addEventListener('toggle', queueSync);
+    window.addEventListener('scroll', queueSync, { passive: true });
+    window.addEventListener('resize', queueSync);
+    window.addEventListener('pageshow', queueSync);
+    new ResizeObserver(queueSync).observe(post);
+    queueSync();
+  })();
 </script>

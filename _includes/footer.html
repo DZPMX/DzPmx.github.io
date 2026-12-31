@@ -5,7 +5,7 @@
   </div>
 </footer>
 <script src="{{ '/js/jquery.min.js' | relative_url }}"></script>
-<script src="{{ '/js/hux-blog.js' | relative_url }}"></script>
+<script src="{{ '/js/hux-blog.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <div class="cursor-effects" aria-hidden="true">
   <span class="cursor-trail"></span>
   <span class="cursor-orbit" hidden></span>
@@ -100,7 +100,6 @@
   })();
 </script>
 {% if page.layout == 'post' and page.no-catalog != true %}
-<script src="{{ '/js/jquery.nav.js' | relative_url }}"></script>
 {% include catalog.html %}
 {% endif %}
 {% if page.title == 'Archive' %}
