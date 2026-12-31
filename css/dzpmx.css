@@ -262,6 +262,28 @@ html:has(#works:target) .navbar-custom.site-nav .nav a[href$="#works"] { color: 
 /* Project gallery and career timeline share the same entries. */
 .projects, .works, .notes { padding: 56px 0 88px; border-top: 1px solid var(--line); }
 .works { scroll-margin-top: 90px; }
+.work-groups {
+  display: grid;
+  gap: clamp(26px, 3vw, 42px);
+}
+.work-groups h3 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-size: clamp(19px, 1.6vw, 24px);
+  line-height: 1.4;
+}
+.work-groups svg {
+  width: 1.12em;
+  height: 1.12em;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.work-groups h3::after { content: ""; flex: 1; height: 1px; margin-left: 8px; background: var(--line); }
 .section-heading { display: flex; align-items: center; gap: 20px; margin: 0 0 38px; }
 .section-heading h2 { margin: 0; font-size: clamp(28px,2.5vw,40px); line-height: 1.25; letter-spacing: -.045em; }
 .section-heading > span { font-size: 12px; font-weight: 400; letter-spacing: .13em; }
