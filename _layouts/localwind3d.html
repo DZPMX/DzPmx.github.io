@@ -23,3 +23,93 @@ layout: default
     <div class="work-body">{{ content }}</div>
   </section>
 </div>
+<script>
+  // Each file plays once. A fresh object URL also restarts a cached GIF on repeat clicks.
+  document.querySelectorAll('.wind-player').forEach(player => {
+    const controls = player.querySelector('.wind-stages');
+    const image = player.querySelector('img');
+    const cover = image.src;
+    const mobile = image.dataset.mobileCover && matchMedia('(max-width: 767px)');
+    function currentCover() {
+      return mobile?.matches ? new URL(image.dataset.mobileCover, document.baseURI).href : cover;
+    }
+
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let inView = false;
+    let selected = controls.querySelector('button');
+    let pending;
+    let clip;
+    let progress;
+
+    function canAdvance() {
+      return inView && !document.hidden && motion.matches;
+    }
+
+    function stop() {
+      pending?.abort();
+      progress?.cancel();
+    }
+
+    async function play(button) {
+      stop();
+      const request = new AbortController();
+      pending = request;
+      controls.setAttribute('aria-busy', 'true');
+      try {
+        const url = new URL(button.dataset.clip + '.gif', currentCover());
+        const response = await fetch(url, { signal: request.signal, cache: 'force-cache' });
+        const data = await response.blob();
+        if (request.signal.aborted) return;
+
+        selected.setAttribute('aria-pressed', 'false');
+        selected = button;
+        selected.setAttribute('aria-pressed', 'true');
+        if (clip) URL.revokeObjectURL(clip);
+        clip = URL.createObjectURL(data);
+        image.onload = () => {
+          if (request.signal.aborted || !motion.matches) return;
+          progress = button.animate(
+            [{ backgroundSize: '0% 2px' }, { backgroundSize: '100% 2px' }],
+            Number(button.dataset.ms)
+          );
+          progress.onfinish = () => {
+            if (!request.signal.aborted && canAdvance()) {
+              play(button.nextElementSibling || controls.firstElementChild);
+            }
+          };
+        };
+        image.src = clip;
+      } catch (error) {
+        // A cancelled or interrupted download leaves the previous diagram in place.
+        if (!request.signal.aborted) console.warn('阶段动图加载中断', error);
+      } finally {
+        if (pending === request) controls.removeAttribute('aria-busy');
+      }
+    }
+
+    function updatePlayback() {
+      if (canAdvance()) play(selected);
+      else stop();
+    }
+
+    if (mobile) {
+      if (mobile.matches) image.src = currentCover();
+      mobile.addEventListener('change', () => {
+        if (inView && !document.hidden && (pending || clip)) play(selected);
+        else image.src = currentCover();
+      });
+    }
+    controls.hidden = false;
+    controls.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (button) play(button);
+    });
+    const observer = new IntersectionObserver(entries => {
+      inView = entries[entries.length - 1].isIntersecting;
+      updatePlayback();
+    });
+    observer.observe(player);
+    document.addEventListener('visibilitychange', updatePlayback);
+    motion.addEventListener('change', updatePlayback);
+  });
+</script>
