@@ -56,15 +56,11 @@ layout: default
         <figure class="work-film" id="dynamicliquid">
           <figcaption>
             <strong id="dynamicliquid-title">DynamicLiquid</strong>
-            <span>在 Unreal Engine 中复现《Half-Life: Alyx》的瓶中液体交互</span>
+            <span>瓶中交互液体</span>
             <time datetime="PT27S">00:27</time>
+            <a class="more-link" href="{{ '/works/dynamicliquid/' | relative_url }}">项目详情</a>
           </figcaption>
-          <video controls playsinline preload="none" width="1920" height="960"
-                 aria-labelledby="dynamicliquid-title"
-                 poster="{{ '/assets/works/dynamicliquid.webp' | relative_url }}"
-                 src="{{ '/assets/works/dynamicliquid.mp4' | relative_url }}?v=f20c2254">
-            <a href="{{ '/assets/works/dynamicliquid.mp4' | relative_url }}?v=f20c2254">观看 DynamicLiquid 视频</a>
-          </video>
+          {% include dynamicliquid-video.html %}
         </figure>
       </section>
       <section aria-labelledby="commercial-title">

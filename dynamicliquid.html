@@ -1,0 +1,50 @@
+---
+layout: default
+title: DynamicLiquid
+description: 瓶中交互液体
+permalink: /works/dynamicliquid/
+---
+
+<header class="intro-header sub-cover work-header">
+  <div class="wrap cover-inner">
+    <p class="eyebrow"><a href="{{ '/' | relative_url }}#works">作品</a> / 图形渲染</p>
+    <div class="work-heading">
+      <h1 id="dynamicliquid-title">{{ page.title | escape }}</h1>
+      <p class="sub-detail">{{ page.description | escape }}</p>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="work-film">
+    {% include dynamicliquid-video.html %}
+  </div>
+  <section class="work-details" aria-labelledby="details-title">
+    <div class="section-heading">
+      <h2 id="details-title">项目详情</h2>
+      <span lang="en">Details</span>
+      <a class="more-link" href="{{ '/' | relative_url }}#dynamicliquid">返回作品</a>
+    </div>
+    <div class="work-body field-diagrams">
+      <figure>
+        <img src="{{ '/assets/works/dynamicliquid/tilt.webp' | relative_url }}" width="1080" height="540"
+             alt="绿瓶斜举，瓶口朝向右上方" loading="lazy">
+        <figcaption><strong>抓取与旋转</strong>　在演示场景中，对准瓶子按 F 抓放。移动鼠标摇晃瓶子，按住右键拖动可旋转瓶身。</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ '/assets/works/dynamicliquid/slosh.webp' | relative_url }}" width="1080" height="540"
+             alt="透明玻璃瓶横放，液面与瓶身呈不同角度" loading="lazy">
+        <figcaption><strong>液面晃动</strong>　瓶身停下后，液面因惯性继续摆动，振幅逐渐减小，最终回到水平。</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ '/assets/works/dynamicliquid/bubbles.webp' | relative_url }}" width="1080" height="540"
+             alt="浅绿色方瓶中，大小不一的气泡从瓶底附近升起" loading="lazy">
+        <figcaption><strong>气泡上浮</strong>　将摇晃过的方瓶横放，气泡朝液面上浮，聚到瓶身侧壁附近。</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ '/assets/works/dynamicliquid/foam.webp' | relative_url }}" width="1080" height="540"
+             alt="琥珀色啤酒瓶的瓶肩和液面附近聚集着细密的泡沫" loading="lazy">
+        <figcaption><strong>泡沫堆积</strong>　摇晃啤酒瓶，液面上聚起一层细密的泡沫。转动瓶身时，泡沫随液面移动。</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
