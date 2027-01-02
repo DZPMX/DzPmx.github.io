@@ -1,25 +1,25 @@
 ---
 layout: default
-title: DynamicLiquid
-description: 瓶中交互液体
-permalink: /works/dynamicliquid/
 ---
-
 <header class="intro-header sub-cover work-header">
   <div class="wrap cover-inner">
     <p class="eyebrow"><a href="{{ '/' | relative_url }}#works">作品</a> / 图形渲染</p>
     <div class="work-heading">
-      <h1>{{ page.title | escape }}</h1>
+      <h1 id="dynamicliquid-title">{{ page.title | escape }}</h1>
+      <p class="sub-detail">{{ page.description | escape }}</p>
     </div>
   </div>
 </header>
 <div class="wrap">
+  <div class="work-film">
+    {% include dynamicliquid-video.html %}
+  </div>
   <section class="work-details" aria-labelledby="details-title">
     <div class="section-heading">
       <h2 id="details-title">项目详情</h2>
       <span lang="en">Details</span>
-      <a class="more-link" href="{{ '/' | relative_url }}#dynamicliquid">返回作品</a>
+      <a class="more-link" href="{{ '/' | relative_url }}#works">返回作品</a>
     </div>
-    <div class="work-body"></div>
+    <div class="work-body">{{ content }}</div>
   </section>
 </div>
